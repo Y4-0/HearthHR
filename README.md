@@ -1,108 +1,71 @@
-# HearthHR — Human Resource Management System
+<div align="center">
 
-A full-stack Human Resource Management System built with **Next.js 16 (App Router)**, **Prisma 5**, **NextAuth.js v4**, and **PostgreSQL**. HearthHR streamlines employee onboarding, daily attendance tracking, leave approvals, payroll generation, and workforce reporting inside a calm, warm-dark interface with a toggleable alabaster light mode.
+# ✦ HearthHR
 
----
+**A modern, full-stack Human Resource Management System built with Next.js, Prisma, and PostgreSQL.**  
+*Live dashboards, attendance tracking, leave workflows, payroll slips, and CSV analytics—wrapped in a calm espresso-dark & alabaster-light interface.*
 
-## Features
+`Next.js 16` · `React 19` · `Prisma 5` · `PostgreSQL (Neon)` · `NextAuth.js v4` · `Lucide Icons`
 
-### Authentication & Access Control
-- **Credentials Login:** NextAuth.js v4 with bcrypt password hashing and JWT sessions.
-- **Role-Based Access Control:** Separate `ADMIN` and `EMPLOYEE` portals protected by middleware and server-side session checks.
-- **1-Click Portfolio Demo Access:** Sign in instantly as a demo Admin or demo Employee from `/auth/signin` (email and password edits are locked on demo accounts).
-- **Safe Public Sign-Up:** New registrations are always assigned the `EMPLOYEE` role with full server-side validation.
+### **[ ✦ Live Preview → ](https://i0a93pwbviz5atltekktevqa.sin.prisma.build)**
 
-### Live Dashboards & Analytics
-- **Admin Overview (`/dashboard/admin`):** Real-time Prisma metrics (headcount, pending leaves, today's UTC attendance, queued payroll) plus pure CSS bar charts for 7-day attendance trends and department headcount.
-- **Employee Portal (`/dashboard/employee`):** Personal quick-access cards showing today's check-in status, pending leaves, and latest payslip.
-- **Reports & CSV Export (`/dashboard/admin/reports`):** Attendance, department, leave, and payroll summary charts with RFC-4180 CSV downloads.
+</div>
 
-### Core HR Modules
-- **Employee Directory (`/dashboard/admin/employees`):** Admin-only search and department filtering with inline modal editing for job title, department, and employment notes.
-- **Profile Management (`/dashboard/profile`):** Employees view their role details and edit personal contact information.
-- **Attendance Tracking (`/dashboard/attendance`):** One-click check-in/check-out normalized to UTC midnight to enforce the `@@unique([userId, date])` constraint consistently across timezones.
-- **Leave Management (`/dashboard/leave`):** Employees apply for Paid, Sick, or Unpaid time off; admins approve or reject requests via a comment modal.
-- **Payroll Management (`/dashboard/payroll`):** Admins generate monthly salary slips with strict numeric/range validation and mark pending entries as paid; employees view read-only payslips.
+## ⚡ Try the Live Demo
 
-### Design & UX
-- **Warm Dark & Light Theme:** Warm espresso charcoal default theme and crisp alabaster light theme with muted slate blue accents, persisted in `localStorage` with a no-flash bootstrap script.
-- **Responsive Layout:** Sticky sidebar on desktop with a collapsible drawer on mobile and horizontally scrollable data tables.
-
----
-
-## Tech Stack
-
-- **Framework:** Next.js 16 (App Router, React 19)
-- **Database:** PostgreSQL
-- **ORM:** Prisma 5
-- **Authentication:** NextAuth.js v4
-- **Icons:** Lucide React
-- **Email:** Nodemailer (falls back gracefully to console logging when `SMTP_HOST` is omitted)
-- **Styling:** CSS Modules with semantic CSS custom properties
-
----
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+ and npm
-- A PostgreSQL database (e.g., [Neon](https://neon.tech/), [Supabase](https://supabase.com/), or local PostgreSQL)
-
-### Installation
-
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-2. **Configure environment variables:**
-   Copy `.env.example` to `.env` and fill in your `DATABASE_URL`, `NEXTAUTH_SECRET`, and `NEXTAUTH_URL`:
-   ```bash
-   cp .env.example .env
-   ```
-   Generate a secret with:
-   ```bash
-   openssl rand -base64 32
-   ```
-
-3. **Generate the Prisma client, create the initial PostgreSQL migration, and seed sample data:**
-   ```bash
-   npx prisma generate
-   npx prisma migrate dev --name init
-   node prisma/seed.js
-   ```
-
-4. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open the app:**
-   Visit [http://localhost:3000](http://localhost:3000).
-
----
-
-## Demo Accounts (Seeded by `prisma/seed.js`)
-
-The seed script populates 8 realistic employees across multiple departments along with attendance logs, leave requests, and two months of payroll history.
+Use the **1-click Demo Admin / Demo Employee** buttons on `/auth/signin`, or log in directly:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Admin** | `admin@hrms.com` | `admin123` |
+| **Admin / HR** | `admin@hrms.com` | `admin123` |
 | **Employee** | `employee@hrms.com` | `emp123` |
 
-> **Note:** When deploying publicly as a portfolio demo, remember to configure `SMTP_*` only if you want real emails sent; otherwise email notifications are safely logged to stdout without interrupting database updates.
+*(Seeded with 8 realistic employees, 7 days of attendance logs, leave requests across all statuses, and 2 months of payroll history. Demo credentials are protected from edits.)*
 
----
+## ✨ What's Inside
 
-## Verification Scripts
+- **Role-Based Portals & Auth:** NextAuth.js v4 JWT sessions + bcrypt hashing, middleware route protection, safe public sign-up (always `EMPLOYEE`), and separate **Admin** & **Employee** dashboards.
+- **Live Metrics & Visual Reports:** Real-time Prisma KPIs, pure CSS 7-day attendance & department headcount charts, and RFC-4180 **CSV exports** for employees, attendance, leaves, and payroll.
+- **Core HR Modules:**
+  - **Employee Directory (`/dashboard/admin/employees`):** Search, department filter, and inline modal editing for titles, departments, and notes.
+  - **Attendance (`/dashboard/attendance`):** One-click daily check-in/check-out normalized to UTC midnight.
+  - **Leave Management (`/dashboard/leave`):** Paid, Sick, and Unpaid leave applications with an Admin approval/rejection comment modal.
+  - **Payroll (`/dashboard/payroll`):** Monthly salary slip generation with deductions, payment status tracking, and read-only employee payslips.
+- **Thoughtful UI:** Warm espresso dark mode & alabaster light mode (persisted with zero flash), responsive mobile drawer, and clean CSS Modules.
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js 16 (App Router) & React 19 |
+| **Database & ORM** | PostgreSQL (Neon) + Prisma 5 |
+| **Authentication** | NextAuth.js v4 + bcrypt |
+| **Styling & Icons** | CSS Modules + Lucide React |
+| **Notifications** | Nodemailer (logs safely to console if `SMTP_HOST` isn't set) |
+
+## 🚀 Run Locally
 
 ```bash
-npm run lint
-npm run build
+# 1. Clone and install
+git clone https://github.com/Y4-0/HRMS.git
+cd HRMS
+npm install
+
+# 2. Configure environment variables
+cp .env.example .env
+# Fill in DATABASE_URL, NEXTAUTH_SECRET (openssl rand -base64 32), and NEXTAUTH_URL
+
+# 3. Generate Prisma client, migrate & seed demo data
+npx prisma generate
+npx prisma migrate dev --name init
+node prisma/seed.js
+
+# 4. Start dev server
+npm run dev
 ```
 
----
+Open **`http://localhost:3000`** in your browser.
 
-## License
+## 📄 License
+
 MIT
