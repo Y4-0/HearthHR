@@ -1,47 +1,59 @@
+import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { getUtcMidnight } from "@/lib/constants"
 import AttendanceClient from "./AttendanceClient"
+import styles from "../dashboard.module.css"
+
+export const dynamic = "force-dynamic"
 
 export default async function AttendancePage() {
   const session = await getServerSession(authOptions)
-  
-  const history = await prisma.attendance.findMany({
-    where: { userId: session.user.id },
-    orderBy: { date: 'desc' },
-    take: 10
-  })
+  if (!session) redirect("/auth/signin")
 
-  const isAdmin = session.user.role === 'ADMIN'
-  let allHistory = []
-  
-  if (isAdmin) {
-    allHistory = await prisma.attendance.findMany({
-      include: { user: { select: { name: true, employeeId: true } } },
-      orderBy: { date: 'desc' },
-      take: 20
-    })
-  }
+  const isAdmin = session.user.role === "ADMIN"
+  const todayUtc = getUtcMidnight()
 
-  // Check today's attendance for current user
-  const startOfDay = new Date()
-  startOfDay.setHours(0,0,0,0)
-  
-  const todayRecord = await prisma.attendance.findFirst({
-    where: {
-      userId: session.user.id,
-      date: { gte: startOfDay }
-    }
-  })
+  const [history, allHistory, todayRecord] = await Promise.all([
+    prisma.attendance.findMany({
+      where: { userId: session.user.id },
+      orderBy: { date: "desc" },
+      take: 14,
+    }),
+    isAdmin
+      ? prisma.attendance.findMany({
+          include: { user: { select: { name: true, employeeId: true, department: true } } },
+          orderBy: { date: "desc" },
+          take: 30,
+        })
+      : Promise.resolve([]),
+    prisma.attendance.findUnique({
+      where: {
+        userId_date: {
+          userId: session.user.id,
+          date: todayUtc,
+        },
+      },
+    }),
+  ])
 
   return (
     <div>
-      <h2>Attendance Tracking</h2>
-      <AttendanceClient 
-        history={history} 
-        allHistory={allHistory} 
-        isAdmin={isAdmin} 
-        todayRecord={todayRecord} 
+      <div className={styles.pageHeader}>
+        <div>
+          <h2 className={styles.pageTitle}>Attendance Tracking</h2>
+          <p className={styles.pageSubtitle}>
+            Daily clock-in and clock-out logs normalized to UTC midnight.
+          </p>
+        </div>
+      </div>
+
+      <AttendanceClient
+        history={history}
+        allHistory={allHistory}
+        isAdmin={isAdmin}
+        todayRecord={todayRecord}
       />
     </div>
   )

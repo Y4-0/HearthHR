@@ -3,39 +3,28 @@ import { NextResponse } from "next/server"
 
 export default withAuth(
   function middleware(req) {
-    const url = req.nextUrl.pathname;
-    const userRole = req.nextauth.token?.role;
+    const url = req.nextUrl.pathname
+    const userRole = req.nextauth.token?.role
 
-    // Admin routes protection
-    if (url.startsWith('/dashboard/admin') && userRole !== 'ADMIN') {
-      return NextResponse.redirect(new URL('/dashboard/employee', req.url))
+    if (url.startsWith("/dashboard/admin") && userRole !== "ADMIN") {
+      return NextResponse.redirect(new URL("/dashboard/employee", req.url))
     }
-    
-    // Redirect /dashboard to respective roles
-    if (url === '/dashboard') {
-      if (userRole === 'ADMIN') {
-        return NextResponse.redirect(new URL('/dashboard/admin', req.url))
-      } else {
-        return NextResponse.redirect(new URL('/dashboard/employee', req.url))
-      }
+
+    if (url === "/dashboard") {
+      const target = userRole === "ADMIN" ? "/dashboard/admin" : "/dashboard/employee"
+      return NextResponse.redirect(new URL(target, req.url))
     }
   },
   {
     callbacks: {
-      authorized: ({ token }) => !!token
+      authorized: ({ token }) => !!token,
     },
     pages: {
-      signIn: "/auth/signin"
-    }
+      signIn: "/auth/signin",
+    },
   }
 )
 
-export const config = { 
-  matcher: [
-    "/dashboard/:path*", 
-    "/profile/:path*", 
-    "/attendance/:path*", 
-    "/leave/:path*", 
-    "/payroll/:path*"
-  ] 
+export const config = {
+  matcher: ["/dashboard/:path*"],
 }
